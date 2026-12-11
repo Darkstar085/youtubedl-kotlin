@@ -168,18 +168,18 @@ complete tab-separated inventory is maintained in [runtime-versions.tsv](runtime
 
 | Scope | Component | Version |
 | --- | --- | --- |
-| all | yt-dlp | 2026.10.26 |
+| all | yt-dlp | 2026.12.06 |
 | arm64-v8a | aria2 | 1.37.0-3 |
 | arm64-v8a | certifi | 2026.10.23 |
 | arm64-v8a | cffi | 2.1.1 |
 | arm64-v8a | curl-cffi | 0.17.0 |
-| arm64-v8a | ffmpeg | 9.0.2-1 |
+| arm64-v8a | ffmpeg | 9.1-3 |
 | arm64-v8a | libandroid-support | 29-1 |
-| arm64-v8a | libffi | 3.8.0 |
+| arm64-v8a | libffi | 3.8.3 |
 | arm64-v8a | mutagen | 1.48.1 |
 | arm64-v8a | openssl | 1:3.6.5 |
 | arm64-v8a | pycparser | 3.12 |
-| arm64-v8a | python | 3.14.10 |
+| arm64-v8a | python | 3.14.10-2 |
 | arm64-v8a | python-pycryptodomex | 3.24.2 |
 | arm64-v8a | quickjs-ng | 0.18.0 |
 | arm64-v8a | zlib | 1.4 |
@@ -197,14 +197,14 @@ not the compressed download size of a Git clone. The full file-by-file byte coun
 | ABI | Component | File size |
 | --- | --- | ---: |
 | all | yt-dlp | 3.07 MB |
-| arm64-v8a | FFmpeg | 398,960 bytes |
-| arm64-v8a | FFmpeg archive | 42.49 MB |
-| arm64-v8a | Python runtime archive | 47.35 MB |
+| arm64-v8a | FFmpeg | 424,600 bytes |
+| arm64-v8a | FFmpeg archive | 44.00 MB |
+| arm64-v8a | Python runtime archive | 50.26 MB |
 | arm64-v8a | Python shared library | 4,632 bytes |
 | arm64-v8a | QuickJS library | 129,664 bytes |
 | arm64-v8a | aria2 | 2.55 MB |
 | arm64-v8a | aria2 archive | 4.65 MB |
-| arm64-v8a | ffprobe | 197,152 bytes |
+| arm64-v8a | ffprobe | 203,056 bytes |
 
 <!-- RUNTIME-SIZES:END -->
 
