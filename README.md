@@ -148,14 +148,14 @@ Then add the modules your app uses:
 
 ```kotlin
 dependencies {
-    implementation("io.github.darkstar085.youtubedl-kotlin:library:1.0.2")
+    implementation("io.github.darkstar085.youtubedl-kotlin:library:1.0.3")
     // Optional:
-    implementation("io.github.darkstar085.youtubedl-kotlin:ffmpeg:1.0.2")
-    implementation("io.github.darkstar085.youtubedl-kotlin:aria2c:1.0.2")
+    implementation("io.github.darkstar085.youtubedl-kotlin:ffmpeg:1.0.3")
+    implementation("io.github.darkstar085.youtubedl-kotlin:aria2c:1.0.3")
 }
 ```
 
-The project version used by the local publications is set in the root `build.gradle.kts`. Publish
+The project version used for local publications is set in the root `build.gradle.kts`. Publish
 again after changing the code, and rebuild the consuming app so it picks up the updated artifacts.
 Avoid relying on the same release version for different binary contents across different machines.
 
