@@ -169,7 +169,10 @@ object YoutubeDL {
             .redirectErrorStream(true)
             .apply {
                 environment().apply {
-                    ENV_LD_LIBRARY_PATH?.let { this["LD_LIBRARY_PATH"] = it }
+                    ENV_LD_LIBRARY_PATH?.let {
+                        val (key, value) = libraryPathEnvEntry(it)
+                        this[key] = value
+                    }
                     ENV_SSL_CERT_FILE?.let { this["SSL_CERT_FILE"] = it }
                     ENV_OPENSSL_CONF?.let { this["OPENSSL_CONF"] = it }
                     ENV_OPENSSL_MODULES?.let { this["OPENSSL_MODULES"] = it }
@@ -189,6 +192,16 @@ object YoutubeDL {
             )
         }
     }
+
+    internal fun libraryPathEnvEntry(
+        libraryPath: String,
+        supportedAbis: Array<String> = Build.SUPPORTED_ABIS
+    ): Pair<String, String> =
+        if (supportedAbis.any { it == "x86_64" || it == "x86" }) {
+            "BERBERIS_GUEST_LD_LIBRARY_PATH" to libraryPath
+        } else {
+            "LD_LIBRARY_PATH" to libraryPath
+        }
 
     private fun isPythonRuntimeValid(directory: File): Boolean {
         val root = File(directory, "usr/lib")
@@ -344,7 +357,10 @@ object YoutubeDL {
             .redirectErrorStream(redirectErrorStream)
 
         processBuilder.environment().apply {
-            ENV_LD_LIBRARY_PATH?.let { this["LD_LIBRARY_PATH"] = it }
+            ENV_LD_LIBRARY_PATH?.let {
+                val (key, value) = libraryPathEnvEntry(it)
+                this[key] = value
+            }
             ENV_SSL_CERT_FILE?.let { this["SSL_CERT_FILE"] = it }
             ENV_OPENSSL_CONF?.let { this["OPENSSL_CONF"] = it }
             ENV_OPENSSL_MODULES?.let { this["OPENSSL_MODULES"] = it }

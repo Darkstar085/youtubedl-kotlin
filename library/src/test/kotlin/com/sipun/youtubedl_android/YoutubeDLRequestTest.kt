@@ -49,4 +49,20 @@ class YoutubeDLRequestTest {
             request.buildCommand(),
         )
     }
+
+    @Test
+    fun selectsBerberisLibraryPathOnTranslatedAbis() {
+        assertEquals(
+            "LD_LIBRARY_PATH" to "/runtime/lib",
+            YoutubeDL.libraryPathEnvEntry("/runtime/lib", arrayOf("arm64-v8a")),
+        )
+        assertEquals(
+            "BERBERIS_GUEST_LD_LIBRARY_PATH" to "/runtime/lib",
+            YoutubeDL.libraryPathEnvEntry("/runtime/lib", arrayOf("x86_64", "arm64-v8a")),
+        )
+        assertEquals(
+            "BERBERIS_GUEST_LD_LIBRARY_PATH" to "/runtime/lib",
+            YoutubeDL.libraryPathEnvEntry("/runtime/lib", arrayOf("x86", "armeabi-v7a")),
+        )
+    }
 }
