@@ -148,10 +148,10 @@ Then add the modules your app uses:
 
 ```kotlin
 dependencies {
-    implementation("io.github.darkstar085.youtubedl-kotlin:library:1.0.3")
+    implementation("io.github.darkstar085.youtubedl-kotlin:library:1.0.4")
     // Optional:
-    implementation("io.github.darkstar085.youtubedl-kotlin:ffmpeg:1.0.3")
-    implementation("io.github.darkstar085.youtubedl-kotlin:aria2c:1.0.3")
+    implementation("io.github.darkstar085.youtubedl-kotlin:ffmpeg:1.0.4")
+    implementation("io.github.darkstar085.youtubedl-kotlin:aria2c:1.0.4")
 }
 ```
 
@@ -210,19 +210,10 @@ not the compressed download size of a Git clone. The full file-by-file byte coun
 
 ## Project background and changes
 
-This project is derived
-from [yausername/youtubedl-android](https://github.com/yausername/youtubedl-android), with
-repository-level changes for this Kotlin-focused project.
+This repository is based on [yausername/youtubedl-android](https://github.com/yausername/youtubedl-android), reorganized for Kotlin and `arm64-v8a`:
 
-- **Source lineage:** The project is still derived from the upstream codebase; its independent
-  commit history does not mean the source was written from scratch.
-- **Project identity:** The Gradle root project is named `youtubedl-kotlin`.
-- **Packages and namespaces:** Code has been moved to the `com.sipun.*` namespace where updated,
-  replacing the original `com.yausername.*` namespace in those areas.
-- **Modules:** The project is organized around `:library`, with optional `:ffmpeg` and `:aria2c`
-  modules and a local Compose demo.
-- **Supported architectures:** Bundled native runtimes target `arm64-v8a` only; other ABIs are not
-  included.
-
-The changes listed here describe the current repository setup; they do not imply that every upstream
-implementation detail has been rewritten.
+- Root project name is `youtubedl-kotlin`.
+- Updated packages and namespaces use `com.sipun.*` instead of `com.yausername.*`.
+- Modules are split into `:library`, optional `:ffmpeg` and `:aria2c`, and a local Compose `:demo`.
+- Bundled native runtimes target `arm64-v8a` only.
+- Version and dependency declarations live in [gradle/libs.versions.toml](gradle/libs.versions.toml).

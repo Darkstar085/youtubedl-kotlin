@@ -6,7 +6,7 @@ plugins {
 
 allprojects {
     group = "io.github.darkstar085.youtubedl-kotlin"
-    version = "1.0.3"
+    version = "1.0.4"
 }
 
 tasks.register<Delete>("clean") {

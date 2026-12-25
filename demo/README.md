@@ -15,7 +15,6 @@ the public Downloads app.
 
 ## Notes
 
-- Supported ABIs is `arm64-v8a`.
-- Runtime initialization and yt-dlp work run off the main thread.
-- Actual extraction/download behavior still needs to be verified on a device with a working build of
-  the bundled native runtimes.
+- Only `arm64-v8a` is supported.
+- Runtime initialization and yt-dlp calls run off the main thread.
+- Test extraction and downloads on a physical device with the bundled native runtimes.
