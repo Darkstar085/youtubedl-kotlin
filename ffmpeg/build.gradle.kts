@@ -1,5 +1,5 @@
 plugins {
-    id("com.android.library")
+    alias(libs.plugins.android.library)
     id("maven-publish")
 }
 
@@ -52,5 +52,5 @@ publishing {
 
 dependencies {
     implementation(project(":library"))
-    implementation("commons-io:commons-io:${rootProject.extra["commonsIoVer"]}")
+    implementation(libs.commons.io)
 }

@@ -1,5 +1,5 @@
 plugins {
-    id("com.android.library")
+    alias(libs.plugins.android.library)
     id("maven-publish")
 }
 
@@ -51,9 +51,9 @@ publishing {
 }
 
 dependencies {
-    testImplementation("junit:junit:${rootProject.extra["junitVer"]}")
-    implementation("com.fasterxml.jackson.core:jackson-databind:${rootProject.extra["jacksonDatabindVer"]}")
-    implementation("com.fasterxml.jackson.core:jackson-annotations:${rootProject.extra["jacksonAnnotationsVer"]}")
-    implementation("commons-io:commons-io:${rootProject.extra["commonsIoVer"]}")
-    implementation("org.apache.commons:commons-compress:${rootProject.extra["commonsCompressVer"]}")
+    testImplementation(libs.junit)
+    implementation(libs.jackson.databind)
+    implementation(libs.jackson.annotations)
+    implementation(libs.commons.io)
+    implementation(libs.commons.compress)
 }
