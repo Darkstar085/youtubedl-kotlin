@@ -29,14 +29,15 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Build release libraries
+      - name: Build release libraries and demo app
         run: |
           ./gradlew --no-daemon \
             :library:assembleRelease \
             :ffmpeg:assembleRelease \
-            :aria2c:assembleRelease
+            :aria2c:assembleRelease \
+            :demo:assembleDebug
 
-      - name: Assemble versioned Libraries archive
+      - name: Assemble versioned Libraries archive and demo APK
         id: package
         run: |
           set -euo pipefail
@@ -56,13 +57,20 @@ jobs:
           )
           zip_name="libraries_v${version}.zip"
           (cd "$staging" && zip -9 "$RUNNER_TEMP/$zip_name" libpython.zip.so libffmpeg.zip.so libaria2c.zip.so SHA256SUMS)
+          demo_src="demo/build/outputs/apk/debug/demo-debug.apk"
+          test -s "$demo_src"
+          demo_name="youtubedl-kotlin-demo_v${version}.apk"
+          demo_path="$RUNNER_TEMP/$demo_name"
+          cp "$demo_src" "$demo_path"
           {
             echo "version=$version"
             echo "zip=$RUNNER_TEMP/$zip_name"
+            echo "demo_apk=$demo_path"
             echo "python_size=$(du -h "$staging/libpython.zip.so" | cut -f1)"
             echo "ffmpeg_size=$(du -h "$staging/libffmpeg.zip.so" | cut -f1)"
             echo "aria2_size=$(du -h "$staging/libaria2c.zip.so" | cut -f1)"
             echo "bundle_size=$(du -h "$RUNNER_TEMP/$zip_name" | cut -f1)"
+            echo "demo_size=$(du -h "$demo_path" | cut -f1)"
           } >> "$GITHUB_OUTPUT"
           cat "$staging/SHA256SUMS"
 
@@ -74,24 +82,26 @@ jobs:
           version="${{ steps.package.outputs.version }}"
           tag="v$version"
           zip_path="${{ steps.package.outputs.zip }}"
+          demo_apk="${{ steps.package.outputs.demo_apk }}"
           notes="$(cat <<EOF
-          | Library | Size |
+          | Artifact | Size |
           |---|---:|
           | Python runtime | ${{ steps.package.outputs.python_size }} |
           | FFmpeg / FFprobe runtime | ${{ steps.package.outputs.ffmpeg_size }} |
           | aria2 runtime | ${{ steps.package.outputs.aria2_size }} |
           | **Total ZIP** | **${{ steps.package.outputs.bundle_size }}** |
+          | Demo app (debug APK) | ${{ steps.package.outputs.demo_size }} |
           EOF
           )"
           if gh release view "$tag" --json tagName >/dev/null 2>&1; then
             gh release edit "$tag" --title "Libraries archive v$version" --notes "$notes"
-            old_assets="$(gh release view "$tag" --json assets --jq '.assets[].name | select(startswith("libraries_v") and endswith(".zip"))')"
+            old_assets="$(gh release view "$tag" --json assets --jq '.assets[].name | select((startswith("libraries_v") and endswith(".zip")) or (startswith("youtubedl-kotlin-demo_v") and endswith(".apk")))')"
             while IFS= read -r asset; do
               [ -z "$asset" ] || gh release delete-asset "$tag" "$asset" --yes
             done <<< "$old_assets"
-            gh release upload "$tag" "$zip_path" --clobber
+            gh release upload "$tag" "$zip_path" "$demo_apk" --clobber
           else
-            gh release create "$tag" "$zip_path" \
+            gh release create "$tag" "$zip_path" "$demo_apk" \
               --title "Libraries archive v$version" \
               --notes "$notes"
           fi
