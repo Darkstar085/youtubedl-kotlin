@@ -230,9 +230,42 @@ if [[ ! -f "$PKGDIR/.termux-build-env-ready" ]]; then
   (cd "$PKGDIR" && ./scripts/setup-termux.sh)
   touch "$PKGDIR/.termux-build-env-ready"
 fi
-log "Building native Python, PyCryptodomeX and QuickJS (reuse installed/build cache where possible)"
+log "Preparing native Termux package build list"
+ARIA2_PATCH_DIR="$ROOT/patches/aria2"
+ARIA2_PATCHES=()
+ARIA2_PATCH_HASH=""
+if [[ -d "$ARIA2_PATCH_DIR" ]]; then
+  while IFS= read -r patch_file; do
+    ARIA2_PATCHES+=("$patch_file")
+  done < <(find "$ARIA2_PATCH_DIR" -maxdepth 1 -type f -name '*.patch' | sort)
+  if [[ "${#ARIA2_PATCHES[@]}" -gt 0 ]]; then
+    ARIA2_PATCH_HASH="$(sha256sum "${ARIA2_PATCHES[@]}" | sha256sum | cut -c1-12)"
+  fi
+fi
+PREVIOUS_ARIA2_PATCH_HASH="$(manifest_version arm64-v8a aria2-patches)"
+ARIA2_BUILD_NEEDED=0
+if [[ "${#ARIA2_PATCHES[@]}" -gt 0 ]]; then
+  if [[ "$ARIA2_PATCH_HASH" != "$PREVIOUS_ARIA2_PATCH_HASH" ]] ||
+     runtime_version_changed aria2 aria2 ||
+     runtime_version_changed openssl openssl ||
+     runtime_version_changed zlib zlib ||
+     [[ ! -f aria2c/src/main/jniLibs/arm64-v8a/libaria2c.so ]] ||
+     [[ ! -f aria2c/src/main/jniLibs/arm64-v8a/libaria2c.zip.so ]]; then
+    ARIA2_BUILD_NEEDED=1
+  fi
+fi
+NATIVE_BUILD_PACKAGES=(python python-pycryptodomex quickjs-ng)
+if [[ "$ARIA2_BUILD_NEEDED" -eq 1 ]]; then
+  rm -f -- "$BUILD_MARKER_DIR/aria2"
+  for patch_file in "${ARIA2_PATCHES[@]}"; do
+    cp "$patch_file" "$PKGDIR/packages/aria2/$(basename "$patch_file")"
+  done
+  NATIVE_BUILD_PACKAGES+=(aria2)
+  log "Applying ${#ARIA2_PATCHES[@]} aria2 patch(es) (hash: $ARIA2_PATCH_HASH) and rebuilding aria2 from source"
+fi
+log "Building native packages: ${NATIVE_BUILD_PACKAGES[*]} (reuse installed/build cache where possible)"
 mkdir -p "$WORK/debs"
-(cd "$PKGDIR" && ./build-package.sh -I -o "$WORK/debs" python python-pycryptodomex quickjs-ng)
+(cd "$PKGDIR" && ./build-package.sh -I -o "$WORK/debs" "${NATIVE_BUILD_PACKAGES[@]}")
 if compgen -G "$WORK/debs/*.deb" >/dev/null; then
   dpkg -i "$WORK/debs"/*.deb
 else
@@ -322,6 +355,9 @@ for component in aria2 openssl zlib; do
     ARIA2_RUNTIME_CHANGED=1
   fi
 done
+if [[ "$ARIA2_BUILD_NEEDED" -eq 1 || "$ARIA2_PATCH_HASH" != "$PREVIOUS_ARIA2_PATCH_HASH" ]]; then
+  ARIA2_RUNTIME_CHANGED=1
+fi
 for artifact in \
   ffmpeg/src/main/jniLibs/arm64-v8a/libffmpeg.so \
   ffmpeg/src/main/jniLibs/arm64-v8a/libffprobe.so \
@@ -401,6 +437,9 @@ mkdir -p "$RUNTIME_METADATA_DIR"
   printf 'arm64-v8a\tquickjs-ng\t%s\n' "$(dpkg-query -W -f='${Version}' quickjs-ng)"
   printf 'arm64-v8a\tffmpeg\t%s\n' "$(dpkg-query -W -f='${Version}' ffmpeg)"
   printf 'arm64-v8a\taria2\t%s\n' "$(dpkg-query -W -f='${Version}' aria2)"
+  if [[ -n "$ARIA2_PATCH_HASH" ]]; then
+    printf 'arm64-v8a\taria2-patches\t%s\n' "$ARIA2_PATCH_HASH"
+  fi
   printf 'arm64-v8a\topenssl\t%s\n' "$(dpkg-query -W -f='${Version}' openssl)"
   printf 'arm64-v8a\tlibandroid-support\t%s\n' "$(dpkg-query -W -f='${Version}' libandroid-support)"
   printf 'arm64-v8a\tlibffi\t%s\n' "$(dpkg-query -W -f='${Version}' libffi)"
