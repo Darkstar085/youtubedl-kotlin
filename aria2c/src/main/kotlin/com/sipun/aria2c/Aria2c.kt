@@ -18,24 +18,21 @@ object Aria2c {
     }
 
     private var initialized = false
-    private var binDir: File? = null
 
     @Synchronized
     fun init(appContext: Context) {
         if (initialized) return
 
-        val baseDir = File(appContext.noBackupFilesDir, baseName)
-        if (!baseDir.exists()) baseDir.mkdir()
-        binDir = File(appContext.applicationInfo.nativeLibraryDir)
-        val packagesDir = File(baseDir, packagesRoot)
-        val aria2cDir = File(packagesDir, aria2cDirName)
+        val baseDir = File(appContext.noBackupFilesDir, baseName).apply { mkdirs() }
+        val binDir = File(appContext.applicationInfo.nativeLibraryDir)
+        val aria2cDir = File(File(baseDir, packagesRoot), aria2cDirName)
 
-        initAria2c(appContext, aria2cDir)
+        initAria2c(appContext, binDir, aria2cDir)
         initialized = true
     }
 
-    private fun initAria2c(appContext: Context, aria2cDir: File) {
-        val archive = File(runtimeArchiveDirectory ?: binDir!!, aria2cLibName)
+    private fun initAria2c(appContext: Context, binDir: File, aria2cDir: File) {
+        val archive = File(runtimeArchiveDirectory ?: binDir, aria2cLibName)
         if (!archive.exists()) return
         if (!archive.isFile || archive.length() == 0L) {
             throw YoutubeDLException("aria2 runtime archive is empty")
@@ -60,12 +57,8 @@ object Aria2c {
             } catch (error: Exception) {
                 throw YoutubeDLException("failed to initialize", error)
             }
-            updateAria2c(appContext, version)
+            SharedPrefsHelper.update(appContext, aria2cLibVersion, version)
         }
-    }
-
-    private fun updateAria2c(appContext: Context, version: String) {
-        SharedPrefsHelper.update(appContext, aria2cLibVersion, version)
     }
 
     @JvmStatic

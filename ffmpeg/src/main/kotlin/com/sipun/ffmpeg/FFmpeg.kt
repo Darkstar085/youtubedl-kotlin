@@ -19,24 +19,21 @@ object FFmpeg {
     }
 
     private var initialized = false
-    private var binDir: File? = null
 
     @Synchronized
     fun init(appContext: Context) {
         if (initialized) return
 
-        val baseDir = File(appContext.noBackupFilesDir, baseName)
-        if (!baseDir.exists()) baseDir.mkdir()
-        binDir = File(appContext.applicationInfo.nativeLibraryDir)
-        val packagesDir = File(baseDir, packagesRoot)
-        val ffmpegDir = File(packagesDir, ffmegDirName)
+        val baseDir = File(appContext.noBackupFilesDir, baseName).apply { mkdirs() }
+        val binDir = File(appContext.applicationInfo.nativeLibraryDir)
+        val ffmpegDir = File(File(baseDir, packagesRoot), ffmpegDirName)
 
-        initFFmpeg(appContext, ffmpegDir)
+        initFFmpeg(appContext, binDir, ffmpegDir)
         initialized = true
     }
 
-    private fun initFFmpeg(appContext: Context, ffmpegDir: File) {
-        val archive = File(runtimeArchiveDirectory ?: binDir!!, ffmpegLibName)
+    private fun initFFmpeg(appContext: Context, binDir: File, ffmpegDir: File) {
+        val archive = File(runtimeArchiveDirectory ?: binDir, ffmpegLibName)
         if (!archive.isFile || archive.length() == 0L) {
             throw YoutubeDLException("FFmpeg runtime archive is missing or empty")
         }
@@ -69,7 +66,7 @@ object FFmpeg {
 
     private const val baseName = "youtubedl-android"
     private const val packagesRoot = "packages"
-    private const val ffmegDirName = "ffmpeg"
+    private const val ffmpegDirName = "ffmpeg"
     private const val ffmpegLibName = "libffmpeg.zip.so"
     private const val ffmpegLibVersion = "ffmpegLibVersion"
 }

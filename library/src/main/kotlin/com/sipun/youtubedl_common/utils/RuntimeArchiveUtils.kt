@@ -31,15 +31,14 @@ object RuntimeArchiveUtils {
      * Keep the Android runtime check lightweight because yt-dlp is a Python launcher with
      * an archive appended after its source preamble.
      */
-    fun hasYtDlpShebang(file: File): Boolean {
-        return !(!file.isFile || file.length() < 4L) && try {
+    fun hasYtDlpShebang(file: File): Boolean =
+        file.isFile && file.length() >= 4L && try {
             file.inputStream().use { input ->
                 input.read() == '#'.code && input.read() == '!'.code
             }
         } catch (_: Exception) {
             false
         }
-    }
 
     fun installArchive(archive: File, target: File, validate: (File) -> Unit) {
         if (!archive.isFile || archive.length() == 0L) {
@@ -72,7 +71,6 @@ object RuntimeArchiveUtils {
             }
             FileUtils.deleteQuietly(backup)
         } catch (error: Exception) {
-            FileUtils.deleteQuietly(staged)
             if (!target.exists() && backup.exists()) backup.renameTo(target)
             throw error
         } finally {
